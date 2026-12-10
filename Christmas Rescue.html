@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Rescue: The Lost Key to Santa's Workshop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* Base typography and high-contrast North Pole theme for Chromebooks */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #0b192c;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Deep blue North Pole gradient backdrop */
+    .snow-bg {
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(125, 211, 252, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(186, 230, 253, 0.1) 0%, transparent 40%),
+        linear-gradient(160deg, #081324 0%, #0f2644 52%, #0a1b32 100%);
+    }
+
+    /* Lightweight non-blocking falling snow layer */
+    #snowfallLayer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Subtle horizontal shake for blind error feedback */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake-alert {
+      animation: gentleShake 0.36s ease-in-out;
+    }
+
+    /* Clickable word tiles in Challenge 4 */
+    .word-tile {
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    .word-tile:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .word-tile:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    /* Print styling for the final certificate */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      #snowfallLayer,
+      .no-print {
+        display: none !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 2px solid #991b1b !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="snow-bg min-h-screen flex flex-col">
+
+  <!-- Lightweight falling snow canvas -->
+  <canvas id="snowfallLayer" aria-hidden="true"></canvas>
+
+  <!-- Fixed top bar with school logo, mission title, and 45-minute countdown -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm relative">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img
+          src="https://colegioseveroochoa.es/wp-content/uploads/2023/02/Colegio-Severo-Ochoa-Logo-e1676535725130.png"
+          alt="Colegio Severo Ochoa Logo"
+          class="h-10 sm:h-12 w-auto object-contain rounded-lg shrink-0"
+          onerror="this.onerror=null;this.src='https://placehold.co/180x56/991b1b/ffffff?text=Severo+Ochoa';"
+        />
+        <div class="min-w-0">
+          <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-red-800 truncate">
+            North Pole Emergency Mission · Christmas Eve
+          </p>
+          <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 truncate">
+            Christmas Rescue: The Lost Key to Santa's Workshop
+          </h1>
+        </div>
+      </div>
+
+      <!-- 45:00 countdown timer -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="timerBox" class="bg-slate-900 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl border border-slate-700 flex items-center gap-2 shadow-inner">
+          <span aria-hidden="true" class="text-sm sm:text-base">⏱️</span>
+          <div class="leading-tight">
+            <span class="block text-[10px] uppercase tracking-wider text-slate-300 font-semibold">Timer</span>
+            <span id="timerDisplay" class="font-mono text-sm sm:text-lg font-extrabold tracking-wide text-amber-300">45:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main workspace container -->
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- SCREEN 1: INTRO & STUDENT REGISTRATION -->
+    <section id="introScreen" class="bg-white/95 backdrop-blur rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-red-900 via-red-800 to-emerald-900 text-white px-5 sm:px-8 py-6 sm:py-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="space-y-2 max-w-3xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-bold tracking-wide">
+              🎄 Secret Dispatch · Workshop Lockout Alert
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+              Christmas Rescue: The Lost Key to Santa's Workshop
+            </h2>
+            <p class="text-sm sm:text-base text-red-50/95 leading-relaxed">
+              It is only hours before Christmas Eve at the North Pole! The elves have misplaced the golden key to Santa's Workshop. Complete <strong>4 English challenges</strong> to recover the key, unlock the workshop doors, and save Christmas before time runs out.
+            </p>
+          </div>
+          <div class="bg-black/25 backdrop-blur-sm border border-white/20 rounded-2xl p-4 text-center shrink-0">
+            <div class="text-xs uppercase tracking-wider text-amber-200 font-bold">Mission Clock</div>
+            <div class="text-3xl font-black font-mono text-white mt-0.5">45:00</div>
+            <div class="text-xs text-red-100 mt-1">4 Locks · Blind Check</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Mission overview & rules -->
+        <div class="lg:col-span-7 space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900">How the Mission Works</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="bg-red-50 border border-red-200 rounded-2xl p-4">
+              <div class="font-bold text-red-950 text-sm">1. Secret Elf Diary</div>
+              <p class="text-xs sm:text-sm text-red-900 mt-1">
+                Read a detailed workshop diary and solve inference, comprehension, and grammar-in-context questions.
+              </p>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+              <div class="font-bold text-emerald-950 text-sm">2. 10-Elf Logic Matrix</div>
+              <p class="text-xs sm:text-sm text-emerald-900 mt-1">
+                Deduce physical traits, places (home rooms or city spots), film genres, and routines for 10 elves.
+              </p>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+              <div class="font-bold text-amber-950 text-sm">3. Grammar &amp; Vocabulary Check</div>
+              <p class="text-xs sm:text-sm text-amber-900 mt-1">
+                Complete 22 varied items covering tenses, articles &amp; quantifiers, there is/are, have got, and vocabulary.
+              </p>
+            </div>
+            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+              <div class="font-bold text-sky-950 text-sm">4. Sentence Builder</div>
+              <p class="text-xs sm:text-sm text-sky-900 mt-1">
+                Click word tiles to put 10 scrambled sentences and questions in the correct order.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-100 border border-slate-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-700 space-y-1.5">
+            <p class="font-bold text-slate-900">Security &amp; Session Rules:</p>
+            <p>• Challenges appear one at a time. Once you validate a challenge's session code, that challenge disappears completely from the screen.</p>
+            <p>• Checking uses <strong>blind verification</strong>: if some answers are incorrect or incomplete, you will see a general warning without knowing which ones failed.</p>
+            <p>• Once all answers in a challenge are right, a <strong>random session code/number</strong> is revealed. Type it in that challenge's session code box to advance.</p>
+          </div>
+        </div>
+
+        <!-- Student registration form -->
+        <form id="startMissionForm" class="lg:col-span-5 bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900">Elf Agent Registration</h3>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Enter your name and class to start the 45-minute countdown and generate your session codes.
+          </p>
+
+          <div>
+            <label for="studentNameInput" class="block text-sm font-bold text-slate-800 mb-1">
+              Student Name &amp; Surname <span class="text-red-700">*</span>
+            </label>
+            <input
+              type="text"
+              id="studentNameInput"
+              required
+              placeholder="e.g. Sofía Navarro"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-red-700"
+            />
+          </div>
+
+          <div>
+            <label for="studentClassInput" class="block text-sm font-bold text-slate-800 mb-1">
+              Class / Course <span class="text-red-700">*</span>
+            </label>
+            <input
+              type="text"
+              id="studentClassInput"
+              required
+              value="1º ESO"
+              placeholder="e.g. 1º ESO"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-red-700"
+            />
+          </div>
+
+          <div id="introErrorBox" class="hidden rounded-xl bg-red-100 border border-red-300 text-red-900 px-3.5 py-2.5 text-xs sm:text-sm font-semibold"></div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 px-5 rounded-xl bg-red-800 hover:bg-red-900 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg transition cursor-pointer"
+          >
+            Start 45-Minute Rescue Mission →
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE BREAKOUT WORKSPACE -->
+    <section id="missionWorkspace" class="hidden space-y-6">
+      <div class="bg-white/95 backdrop-blur rounded-2xl shadow-lg border border-slate-200 p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Active Operative</div>
+            <div class="text-base sm:text-lg font-extrabold text-slate-900">
+              <span id="displayStudentName"></span> · <span id="displayStudentClass" class="text-slate-600 font-semibold"></span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 px-3.5 py-2 rounded-xl border border-slate-200">
+            <span>🗝️ Keys Recovered:</span>
+            <span id="keysCountBadge" class="text-red-800 font-extrabold">0 / 4</span>
+          </div>
+        </div>
+
+        <!-- 4 Lock status badges -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4">
+          <div id="stepBadge1" class="rounded-xl px-3 py-2.5 border-2 border-red-700 bg-red-50 text-red-950 text-xs sm:text-sm font-bold flex items-center justify-between">
+            <span>1. Secret Diary</span>
+            <span id="stepStatus1">Active</span>
+          </div>
+          <div id="stepBadge2" class="rounded-xl px-3 py-2.5 border border-slate-200 bg-slate-100 text-slate-500 text-xs sm:text-sm font-semibold flex items-center justify-between">
+            <span>2. Logic Matrix</span>
+            <span id="stepStatus2">Locked</span>
+          </div>
+          <div id="stepBadge3" class="rounded-xl px-3 py-2.5 border border-slate-200 bg-slate-100 text-slate-500 text-xs sm:text-sm font-semibold flex items-center justify-between">
+            <span>3. Grammar &amp; Vocab</span>
+            <span id="stepStatus3">Locked</span>
+          </div>
+          <div id="stepBadge4" class="rounded-xl px-3 py-2.5 border border-slate-200 bg-slate-100 text-slate-500 text-xs sm:text-sm font-semibold flex items-center justify-between">
+            <span>4. Sentence Builder</span>
+            <span id="stepStatus4">Locked</span>
+          </div>
+        </div>
+
+        <!-- Cleared session codes strip -->
+        <div id="solvedKeysStrip" class="hidden mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-600 mr-1">Cleared Locks:</span>
+        </div>
+      </div>
+
+      <!-- Dynamic container mounts only the active challenge -->
+      <div id="activeChallengeContainer" class="bg-white/95 backdrop-blur rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-8"></div>
+    </section>
+
+    <!-- SCREEN 3: FINAL CERTIFICATE & EMAIL REPORT -->
+    <section id="diplomaScreen" class="hidden space-y-6">
+      <div class="print-card bg-white/95 backdrop-blur rounded-3xl shadow-2xl border-4 border-amber-500 overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-950 via-red-900 to-emerald-950 text-white px-6 sm:px-10 py-6 sm:py-8">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="bg-white rounded-2xl p-2.5 shadow-md shrink-0">
+              <img
+                src="https://colegioseveroochoa.es/wp-content/uploads/2023/02/Colegio-Severo-Ochoa-Logo-e1676535725130.png"
+                alt="Colegio Severo Ochoa Logo"
+                class="h-14 sm:h-16 w-auto object-contain"
+                onerror="this.onerror=null;this.src='https://placehold.co/200x64/991b1b/ffffff?text=Severo+Ochoa';"
+              />
+            </div>
+            <div class="text-center sm:text-right">
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold uppercase tracking-wider">
+                Official North Pole Commendation
+              </span>
+              <h2 id="diplomaMainTitle" class="text-2xl sm:text-4xl font-black mt-1.5 tracking-tight">
+                Workshop Key Recovered!
+              </h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-10 space-y-6">
+          <div class="text-center max-w-2xl mx-auto space-y-2">
+            <p id="diplomaMissionSummary" class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              This certificate confirms that <strong id="diplomaStudentName" class="text-slate-950"></strong> from <strong id="diplomaStudentClass" class="text-slate-950"></strong> has completed the <strong>Christmas Rescue: The Lost Key to Santa's Workshop</strong> mission.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-5">
+            <div class="text-center sm:text-left">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-900">Time Elapsed</div>
+              <div id="diplomaTimeElapsed" class="text-xl sm:text-2xl font-black font-mono text-slate-900 mt-1">00:00</div>
+            </div>
+            <div class="text-center sm:text-left">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-900">Mission Status</div>
+              <div id="diplomaStatusLabel" class="text-lg sm:text-xl font-extrabold text-emerald-800 mt-1">Workshop Unlocked</div>
+            </div>
+            <div class="text-center sm:text-left">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-900">Verification Code</div>
+              <div id="diplomaVerificationCode" class="text-base sm:text-lg font-black font-mono text-red-900 mt-1 break-all"></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Session Challenge Codes</div>
+            <div id="diplomaSessionKeysList" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono"></div>
+          </div>
+
+          <!-- Report submission to teacher -->
+          <div class="no-print bg-slate-100 border border-slate-300 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Send Mission Report to Teacher</h3>
+                <p class="text-xs sm:text-sm text-slate-600">
+                  Recipient: <strong class="text-slate-900 select-all">anabalibrea@colegioseveroochoa.es</strong>
+                </p>
+              </div>
+              <div id="reportActionFeedback" class="text-xs font-bold text-emerald-800"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <a
+                id="mailtoReportLink"
+                href="#"
+                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-red-800 hover:bg-red-900 text-white font-extrabold text-sm shadow-md transition"
+              >
+                ✉️ Send Report via Email
+              </a>
+
+              <button
+                type="button"
+                id="copyReportBtn"
+                class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-bold text-sm transition cursor-pointer"
+              >
+                📋 Copy Report Text
+              </button>
+
+              <button
+                type="button"
+                id="printDiplomaBtn"
+                class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm transition cursor-pointer"
+              >
+                🖨️ Print / Save PDF
+              </button>
+            </div>
+
+            <textarea
+              id="reportSummaryTextarea"
+              readonly
+              rows="5"
+              class="w-full p-3 rounded-xl border border-slate-300 bg-white text-slate-800 font-mono text-xs leading-relaxed"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * FALLING SNOW BACKGROUND ANIMATION (LIGHTWEIGHT CANVAS)
+     * Renders gently falling snowflakes across the blue North Pole background
+     * without blocking clicks or consuming excessive Chromebook CPU.
+     * =========================================================================
+     */
+    (function initFallingSnow() {
+      const canvas = document.getElementById('snowfallLayer');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let flakes = [];
+
+      const createFlakes = () => {
+        const count = width < 640 ? 36 : 68;
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 1.4 + Math.random() * 2.8,
+          speedY: 0.55 + Math.random() * 1.15,
+          driftX: (Math.random() - 0.5) * 0.55,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.35 + Math.random() * 0.5
+        }));
+      };
+
+      const resizeCanvas = () => {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        createFlakes();
+      };
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += 0.015;
+          f.y += f.speedY;
+          f.x += f.driftX + Math.sin(f.phase) * 0.25;
+
+          if (f.y > height + 8) {
+            f.y = -8;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 8) f.x = -8;
+          if (f.x < -8) f.x = width + 8;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(224, 242, 254, ${f.alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(drawSnow);
+      }
+
+      requestAnimationFrame(drawSnow);
+    })();
+
+    /**
+     * =========================================================================
+     * GLOBAL GAME STATE & SESSION CONFIGURATION
+     * =========================================================================
+     */
+    const TOTAL_MISSION_SECONDS = 45 * 60;
+    const TEACHER_EMAIL = 'anabalibrea@colegioseveroochoa.es';
+
+    const gameState = {
+      studentName: '',
+      studentClass: '1º ESO',
+      secondsRemaining: TOTAL_MISSION_SECONDS,
+      timerInterval: null,
+      currentChallenge: 1,
+      challengeKeys: { 1: '', 2: '', 3: '', 4: '' },
+      challengePassed: { 1: false, 2: false, 3: false, 4: false },
+      verificationCode: '',
+      missionFinished: false,
+      timedOut: false,
+      p4Selections: {}
+    };
+
+    function generateRandomSessionCode() {
+      const words = [
+        'SNOWBALL', 'WORKSHOP', 'BAKERY', 'FANTASY', 'ARMCHAIR',
+        'COOKIE', 'SLEIGH', 'LIBRARY', 'COMEDY', 'CUPBOARD',
+        'TINSEL', 'LANTERN', 'COMPASS', 'CANDLE', 'RIBBON'
+      ];
+      const word = words[Math.floor(Math.random() * words.length)];
+      const num = Math.floor(100 + Math.random() * 900);
+      return `${word}-${num}`;
+    }
+
+    function generateFinalVerificationCode() {
+      return `XMAS-${generateRandomSessionCode()}-${Math.floor(100 + Math.random() * 900)}`;
+    }
+
+    function formatMMSS(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function getElapsedFormatted() {
+      return formatMMSS(Math.max(0, TOTAL_MISSION_SECONDS - gameState.secondsRemaining));
+    }
+
+    function startMissionTimer() {
+      if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+      updateTimerUI();
+
+      gameState.timerInterval = setInterval(() => {
+        if (gameState.missionFinished) {
+          clearInterval(gameState.timerInterval);
+          return;
+        }
+        gameState.secondsRemaining -= 1;
+        updateTimerUI();
+
+        if (gameState.secondsRemaining <= 0) {
+          clearInterval(gameState.timerInterval);
+          gameState.secondsRemaining = 0;
+          gameState.timedOut = true;
+          completeMission(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById('timerDisplay');
+      const box = document.getElementById('timerBox');
+      if (!display || !box) return;
+      display.textContent = formatMMSS(gameState.secondsRemaining);
+
+      if (gameState.secondsRemaining <= 300) {
+        box.className = 'bg-red-900 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl border-2 border-red-400 flex items-center gap-2 shadow-inner shake-alert';
+        display.className = 'font-mono text-sm sm:text-lg font-extrabold tracking-wide text-red-200';
+      }
+    }
+
+    /**
+     * Blind check feedback: notifies errors/incomplete responses without revealing which item failed.
+     */
+    function triggerBlindError(feedbackId) {
+      const el = document.getElementById(feedbackId);
+      if (!el) return;
+      el.className = 'mt-5 rounded-xl bg-red-100 border-2 border-red-400 text-red-950 px-4 py-3.5 text-sm font-bold flex items-start gap-2.5 shake-alert';
+      el.innerHTML = `
+        <span aria-hidden="true" class="text-lg leading-none">⚠️</span>
+        <div>
+          Some answers are incorrect or incomplete. Check your work carefully and try again — I won't tell you which ones!
+        </div>
+      `;
+      el.classList.remove('hidden');
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function updateStepBadges() {
+      const solvedCount = [1, 2, 3, 4].filter((n) => gameState.challengePassed[n]).length;
+      const countBadge = document.getElementById('keysCountBadge');
+      if (countBadge) countBadge.textContent = `${solvedCount} / 4`;
+
+      for (let i = 1; i <= 4; i++) {
+        const badge = document.getElementById(`stepBadge${i}`);
+        const status = document.getElementById(`stepStatus${i}`);
+        if (!badge || !status) continue;
+
+        if (gameState.challengePassed[i]) {
+          badge.className = 'rounded-xl px-3 py-2.5 border-2 border-emerald-600 bg-emerald-50 text-emerald-950 text-xs sm:text-sm font-bold flex items-center justify-between';
+          status.textContent = 'Cleared';
+        } else if (gameState.currentChallenge === i) {
+          badge.className = 'rounded-xl px-3 py-2.5 border-2 border-red-700 bg-red-50 text-red-950 text-xs sm:text-sm font-bold flex items-center justify-between';
+          status.textContent = 'Active';
+        } else {
+          badge.className = 'rounded-xl px-3 py-2.5 border border-slate-200 bg-slate-100 text-slate-400 text-xs sm:text-sm font-semibold flex items-center justify-between';
+          status.textContent = 'Locked';
+        }
+      }
+    }
+
+    function appendClearedKeyPill(challengeNum, shortTitle, codeValue) {
+      const strip = document.getElementById('solvedKeysStrip');
+      if (!strip) return;
+      strip.classList.remove('hidden');
+
+      const pill = document.createElement('span');
+      pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-950 text-xs font-bold';
+      pill.innerHTML = `<span>#${challengeNum} ${shortTitle}:</span><span class="font-mono">${codeValue}</span>`;
+      strip.appendChild(pill);
+    }
+
+    /**
+     * Renders the blind check button, revealed session code box (hidden until all answers pass),
+     * and session code input box inside each challenge.
+     */
+    function renderSessionCodeGate(challengeNum, unlockButtonText) {
+      return `
+        <div class="mt-7 pt-5 border-t-2 border-slate-200 space-y-4">
+          <div id="challengeFeedback_${challengeNum}" class="hidden"></div>
+
+          <div id="revealedSessionCodeBox_${challengeNum}" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-500 p-4 sm:p-5 text-emerald-950">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+                  ✅ All Answers Correct! Session Code Revealed
+                </div>
+                <p class="text-xs sm:text-sm text-emerald-900 mt-0.5">
+                  Type this exact session code or number into the input box below to validate and clear this challenge.
+                </p>
+              </div>
+              <div class="bg-white border-2 border-emerald-600 rounded-xl px-4 py-2 text-center shadow-sm">
+                <span class="block text-[10px] font-bold uppercase text-slate-500">Session Code</span>
+                <span id="revealedSessionCodeValue_${challengeNum}" class="font-mono text-base sm:text-lg font-black text-emerald-950 select-all"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-100 border border-slate-300 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="flex-1">
+              <label for="sessionCodeInput_${challengeNum}" class="block text-xs sm:text-sm font-extrabold text-slate-900 mb-1.5">
+                🔑 Enter revealed session code / number
+              </label>
+              <input
+                type="text"
+                id="sessionCodeInput_${challengeNum}"
+                disabled
+                placeholder="Click 'Check Answers' first to reveal your session code..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-200/80 text-slate-900 font-mono text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-700 disabled:cursor-not-allowed"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                id="checkChallengeBtn_${challengeNum}"
+                class="px-5 py-3 rounded-xl bg-red-800 hover:bg-red-900 text-white font-extrabold text-sm shadow-md transition cursor-pointer"
+              >
+                Check Answers
+              </button>
+
+              <button
+                type="button"
+                id="validateSessionCodeBtn_${challengeNum}"
+                disabled
+                class="px-5 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 disabled:bg-slate-300 disabled:text-slate-500 text-white font-extrabold text-sm shadow-md transition cursor-pointer disabled:cursor-not-allowed"
+              >
+                ${unlockButtonText}
+              </button>
+            </div>
+          </div>
+
+          <div id="sessionCodeError_${challengeNum}" class="hidden"></div>
+        </div>
+      `;
+    }
+
+    function revealSessionCodeForChallenge(challengeNum, onValidatedCallback) {
+      gameState.challengePassed[challengeNum] = true;
+      const secretCode = gameState.challengeKeys[challengeNum];
+
+      const feedbackEl = document.getElementById(`challengeFeedback_${challengeNum}`);
+      if (feedbackEl) {
+        feedbackEl.className = 'rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-950 px-4 py-3 text-sm font-bold';
+        feedbackEl.textContent = 'All answers in this challenge are correct! Type the revealed session code/number below to proceed.';
+        feedbackEl.classList.remove('hidden');
+      }
+
+      const revealedBox = document.getElementById(`revealedSessionCodeBox_${challengeNum}`);
+      const revealedValue = document.getElementById(`revealedSessionCodeValue_${challengeNum}`);
+      const inputEl = document.getElementById(`sessionCodeInput_${challengeNum}`);
+      const validateBtn = document.getElementById(`validateSessionCodeBtn_${challengeNum}`);
+      const codeError = document.getElementById(`sessionCodeError_${challengeNum}`);
+
+      if (revealedValue) revealedValue.textContent = secretCode;
+      if (revealedBox) revealedBox.classList.remove('hidden');
+
+      if (inputEl) {
+        inputEl.disabled = false;
+        inputEl.placeholder = 'Type the session code revealed above...';
+        inputEl.className = 'w-full px-3.5 py-2.5 rounded-xl border-2 border-emerald-600 bg-white text-slate-900 font-mono text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-700';
+        inputEl.focus();
+      }
+
+      if (validateBtn) {
+        validateBtn.disabled = false;
+        validateBtn.onclick = () => {
+          const entered = (inputEl ? inputEl.value : '').trim().toUpperCase();
+          if (entered !== secretCode.toUpperCase()) {
+            if (codeError) {
+              codeError.className = 'rounded-xl bg-red-100 border border-red-400 text-red-950 px-4 py-2.5 text-xs sm:text-sm font-bold shake-alert';
+              codeError.textContent = 'That does not match the session code revealed above. Check every character and try again.';
+              codeError.classList.remove('hidden');
+            }
+            return;
+          }
+          if (codeError) codeError.classList.add('hidden');
+          onValidatedCallback(secretCode);
+        };
+      }
+    }
+
+    /**
+     * =========================================================================
+     * CHALLENGE 1: LONGER SECRET ELF DIARY + HIGHER-ORDER QUESTIONS
+     * =========================================================================
+     */
+    function renderChallenge1() {
+      const container = document.getElementById('activeChallengeContainer');
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-red-900 text-xs font-extrabold border border-red-200">
+                Challenge 1 of 4 · Lock #1
+              </span>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5">
+                📖 Barnaby's Secret Workshop Diary
+              </h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 max-w-md">
+              Read the full diary entry carefully. Several questions require combining clues, eliminating options, or checking grammar in context.
+            </p>
+          </div>
+
+          <article class="bg-amber-50/95 border-2 border-amber-200 rounded-2xl p-5 sm:p-7 text-slate-800 space-y-4 leading-relaxed text-sm sm:text-base shadow-inner">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-300/80 pb-2.5">
+              <span class="font-extrabold text-amber-950 uppercase tracking-wide text-xs sm:text-sm">
+                December 24 · 07:15 a.m. · Confidential Log of Elf Barnaby
+              </span>
+              <span aria-hidden="true" class="text-lg">🎄🔐🗝️</span>
+            </div>
+            <p>
+              Dear Diary, today is Christmas Eve and the workshop is in total chaos because the master key to Santa's main door has vanished! Usually, my mornings are calm and predictable: I always get up at six, have breakfast in the kitchen near the cooker, and walk my energetic reindeer puppy, Snowball, before eight. On normal winter days, I do my homework right after lunch, and in the evening I sometimes surf the web for gift ideas or play computer games with my cousin Pippa. Although I never go to bed before eleven in December, I rarely feel tired unless we have to organise emergency deliveries.
+            </p>
+            <p>
+              Our friends have very different habits and tastes when they aren't packing toys. Pippa—who is short with straight dark hair—usually listens to music on her sofa in the living room and prefers fantasy or comedy films, whereas she can't stand horror movies. Meanwhile, Jasper is tall, has got straight dark hair, and is quite good-looking; he often goes to the sports centre after work and loves science-fiction films. Tinsel is tall too, though she has got curly hair instead of straight hair, and she frequently visits the museum or reads by the shelf at home. As for me, I am short, I have got curly dark hair, and I like to think I look reasonably good-looking even when my nose is smudged with paint!
+            </p>
+            <p>
+              This morning, however, nobody is following their normal routine. Look around the workshop: Pippa is tying green ribbons on wooden trains on the floor, and Tinsel is checking every shelf beside the tall cupboard, while Jasper isn't painting sleds today—he is looking under the armchair and behind the sofa for the missing key. There are some spare brass keys in the drawer, and there is an empty mug near the fridge, but there isn't any golden key on the table or inside the cupboard. If we don't find it soon, we will have to run to the department store near the train station for a locksmith before Santa leaves!
+            </p>
+          </article>
+
+          <div class="space-y-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <p class="font-bold text-slate-900 text-sm mb-2">1. Which statement about physical appearance in the diary is FALSE?</p>
+              <div class="space-y-1.5 text-sm text-slate-800">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q1" value="a" class="accent-red-800" />
+                  <span>Barnaby and Pippa are both short and have got dark hair.</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q1" value="b" class="accent-red-800" />
+                  <span>Tinsel and Jasper are both tall, and Tinsel has got curly hair.</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q1" value="c" class="accent-red-800" />
+                  <span>Pippa has got curly dark hair like Barnaby, while Jasper is short.</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <label for="c1_q2" class="block font-bold text-slate-900 text-sm mb-2">
+                2. Based on paragraphs 1 and 3, what is Jasper doing differently from a normal painting day?
+              </label>
+              <select id="c1_q2" class="w-full sm:w-auto px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium">
+                <option value="">-- Choose an inference --</option>
+                <option value="searching">Instead of painting sleds, he is searching around the armchair and sofa for the key.</option>
+                <option value="sleeping">He is sleeping in bed because he went to sleep before eleven.</option>
+                <option value="shopping">He is buying a locksmith at the bakery near the hospital.</option>
+              </select>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <p class="font-bold text-slate-900 text-sm mb-2">3. True or False: According to the text, Barnaby always surfs the web every evening and goes to bed at 10:30 p.m.</p>
+              <div class="flex items-center gap-6 text-sm text-slate-800">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q3" value="true" class="accent-red-800" />
+                  <span>True</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q3" value="false" class="accent-red-800" />
+                  <span>False</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <p class="font-bold text-slate-900 text-sm mb-2">4. If the elves watch a science-fiction film after Jasper finishes at his usual outside activity, where was Jasper just before?</p>
+              <div class="space-y-1.5 text-sm text-slate-800">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q4" value="a" class="accent-red-800" />
+                  <span>At the sports centre</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q4" value="b" class="accent-red-800" />
+                  <span>At the chemist's</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q4" value="c" class="accent-red-800" />
+                  <span>At the train station</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <p class="font-bold text-slate-900 text-sm mb-2">5. Which pair correctly completes this summary of paragraph 3? "There are ________ spare brass keys in the drawer, but there isn't ________ golden key on the table."</p>
+              <div class="space-y-1.5 text-sm text-slate-800">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q5" value="a" class="accent-red-800" />
+                  <span>some / any</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q5" value="b" class="accent-red-800" />
+                  <span>any / some</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q5" value="c" class="accent-red-800" />
+                  <span>a / some</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <label for="c1_q6" class="block font-bold text-slate-900 text-sm mb-2">
+                6. Look at paragraph 3: what colour are the ribbons Pippa is tying on the wooden trains? (One word)
+              </label>
+              <input
+                type="text"
+                id="c1_q6"
+                placeholder="Type one colour word..."
+                class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm"
+              />
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <label for="c1_q7" class="block font-bold text-slate-900 text-sm mb-2">
+                7. Where is the department store located according to the final sentence?
+              </label>
+              <select id="c1_q7" class="w-full sm:w-auto px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium">
+                <option value="">-- Choose a location --</option>
+                <option value="station">near the train station</option>
+                <option value="museum">inside the museum</option>
+                <option value="kitchen">next to the kitchen cooker</option>
+              </select>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <p class="font-bold text-slate-900 text-sm mb-2">8. Choose the sentence that accurately contrasts habit vs. right now in the diary:</p>
+              <div class="space-y-1.5 text-sm text-slate-800">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q8" value="a" class="accent-red-800" />
+                  <span>Pippa usually listens to music on her sofa, but right now she is tying ribbons on wooden trains.</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q8" value="b" class="accent-red-800" />
+                  <span>Pippa is usually listening to music on her sofa, and she ties ribbons every second.</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="c1_q8" value="c" class="accent-red-800" />
+                  <span>Pippa never listens to music, and she is having breakfast in the cupboard now.</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          ${renderSessionCodeGate(1, 'Unlock Challenge 2')}
+        </div>
+      `;
+
+      document.getElementById('checkChallengeBtn_1').addEventListener('click', () => {
+        const q1 = document.querySelector('input[name="c1_q1"]:checked')?.value;
+        const q2 = document.getElementById('c1_q2').value;
+        const q3 = document.querySelector('input[name="c1_q3"]:checked')?.value;
+        const q4 = document.querySelector('input[name="c1_q4"]:checked')?.value;
+        const q5 = document.querySelector('input[name="c1_q5"]:checked')?.value;
+        const q6 = document.getElementById('c1_q6').value.trim().toLowerCase();
+        const q7 = document.getElementById('c1_q7').value;
+        const q8 = document.querySelector('input[name="c1_q8"]:checked')?.value;
+
+        const allCorrect =
+          q1 === 'c' &&
+          q2 === 'searching' &&
+          q3 === 'false' &&
+          q4 === 'a' &&
+          q5 === 'a' &&
+          q6 === 'green' &&
+          q7 === 'station' &&
+          q8 === 'a';
+
+        if (!allCorrect) {
+          triggerBlindError('challengeFeedback_1');
+          return;
+        }
+
+        revealSessionCodeForChallenge(1, (code) => {
+          container.innerHTML = '';
+          appendClearedKeyPill(1, 'Secret Diary', code);
+          gameState.currentChallenge = 2;
+          updateStepBadges();
+          renderChallenge2();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * CHALLENGE 2: 10-ELF LOGIC DEDUCTION MATRIX
+     * =========================================================================
+     */
+    const c2Elves = [
+      'Barnaby', 'Pippa', 'Jasper', 'Tinsel', 'Holly',
+      'Bramble', 'Ginger', 'Mistletoe', 'Sparkle', 'Jingle'
+    ];
+
+    const c2Traits = [
+      'tall, straight dark hair',
+      'short, curly dark hair',
+      'tall, curly hair, good-looking',
+      'short, straight dark hair',
+      'tall, dark hair, good-looking',
+      'short, curly hair',
+      'tall, straight hair',
+      'short, dark hair, good-looking',
+      'tall, curly dark hair',
+      'short, straight hair'
+    ];
+
+    const c2Places = [
+      'kitchen',
+      'living room',
+      'sports centre',
+      'museum',
+      'bakery',
+      'chemist\'s',
+      'library',
+      'department store',
+      'train station',
+      'post office'
+    ];
+
+    const c2Genres = [
+      'fantasy',
+      'comedy',
+      'science-fiction',
+      'animated',
+      'horror',
+      'western',
+      'action',
+      'musical',
+      'adventure',
+      'mystery'
+    ];
+
+    const c2Routines = [
+      'walk the dog',
+      'listen to music',
+      'play computer games',
+      'go shopping',
+      'surf the web',
+      'do homework',
+      'get up at six',
+      'have breakfast',
+      'go to bed late',
+      'read by the shelf'
+    ];
+
+    const c2Solutions = {
+      Barnaby: { trait: 'short, curly dark hair', place: 'kitchen', genre: 'comedy', routine: 'walk the dog' },
+      Pippa: { trait: 'short, straight dark hair', place: 'living room', genre: 'fantasy', routine: 'listen to music' },
+      Jasper: { trait: 'tall, dark hair, good-looking', place: 'sports centre', genre: 'science-fiction', routine: 'play computer games' },
+      Tinsel: { trait: 'tall, curly hair, good-looking', place: 'museum', genre: 'animated', routine: 'read by the shelf' },
+      Holly: { trait: 'tall, straight dark hair', place: 'bakery', genre: 'adventure', routine: 'go shopping' },
+      Bramble: { trait: 'short, curly hair', place: 'chemist\'s', genre: 'western', routine: 'do homework' },
+      Ginger: { trait: 'tall, straight hair', place: 'library', genre: 'mystery', routine: 'surf the web' },
+      Mistletoe: { trait: 'short, dark hair, good-looking', place: 'department store', genre: 'action', routine: 'have breakfast' },
+      Sparkle: { trait: 'tall, curly dark hair', place: 'train station', genre: 'musical', routine: 'get up at six' },
+      Jingle: { trait: 'short, straight hair', place: 'post office', genre: 'horror', routine: 'go to bed late' }
+    };
+
+    const c2Clues = [
+      '1. Barnaby is short with curly dark hair, works/stays in the kitchen, loves comedy films, and usually walks the dog.',
+      '2. Pippa has short, straight dark hair, relaxes in the living room, prefers fantasy films, and listens to music.',
+      '3. Jasper is tall with dark hair and is good-looking; he goes to the sports centre, likes science-fiction, and plays computer games.',
+      '4. Tinsel is tall with curly hair and is good-looking; she visits the museum, enjoys animated films, and reads by the shelf.',
+      '5. Holly is tall with straight dark hair, goes to the bakery, likes adventure films, and often goes shopping.',
+      '6. Bramble has short, curly hair, visits the chemist\'s, prefers western films, and does homework.',
+      '7. Ginger is tall with straight hair, goes to the library, likes mystery films, and surfs the web.',
+      '8. Mistletoe is short with dark hair and is good-looking; she visits the department store, loves action films, and has breakfast early.',
+      '9. Sparkle is tall with curly dark hair, goes to the train station, likes musical films, and gets up at six.',
+      '10. Jingle has short, straight hair, visits the post office, enjoys horror films, and goes to bed late.'
+    ];
+
+    function buildSelectOptions(optionsList) {
+      return `<option value="">-- Select --</option>` + optionsList.map((opt) => `<option value="${opt.replace(/"/g, '&quot;')}">${opt}</option>`).join('');
+    }
+
+    function renderChallenge2() {
+      const container = document.getElementById('activeChallengeContainer');
+
+      const rowsHtml = c2Elves.map((elf) => `
+        <tr class="border-b border-slate-200 hover:bg-emerald-50/40">
+          <td class="p-2.5 font-extrabold text-slate-900 whitespace-nowrap">${elf}</td>
+          <td class="p-2">
+            <select id="c2_${elf}_trait" class="w-full min-w-[165px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm">
+              ${buildSelectOptions(c2Traits)}
+            </select>
+          </td>
+          <td class="p-2">
+            <select id="c2_${elf}_place" class="w-full min-w-[140px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm">
+              ${buildSelectOptions(c2Places)}
+            </select>
+          </td>
+          <td class="p-2">
+            <select id="c2_${elf}_genre" class="w-full min-w-[130px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm">
+              ${buildSelectOptions(c2Genres)}
+            </select>
+          </td>
+          <td class="p-2">
+            <select id="c2_${elf}_routine" class="w-full min-w-[150px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm">
+              ${buildSelectOptions(c2Routines)}
+            </select>
+          </td>
+        </tr>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-950 text-xs font-extrabold border border-emerald-300">
+                Challenge 2 of 4 · Lock #2
+              </span>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5">
+                🧩 10-Elf Logic Deduction Matrix
+              </h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 max-w-md">
+              Match all 10 elves with their physical description, place (home room or city spot), film genre, and routine.
+            </p>
+          </div>
+
+          <div class="bg-emerald-50/90 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-2">
+            <h3 class="text-sm font-extrabold text-emerald-950 uppercase tracking-wide">Deduction Clues</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-800">
+              ${c2Clues.map((clue) => `<p class="bg-white/80 rounded-xl px-3 py-2 border border-emerald-100">${clue}</p>`).join('')}
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+            <table class="w-full text-left border-collapse bg-white">
+              <thead>
+                <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                  <th class="p-3">Elf</th>
+                  <th class="p-3">Physical Description</th>
+                  <th class="p-3">Place (Room / Town)</th>
+                  <th class="p-3">Film Genre</th>
+                  <th class="p-3">Routine / Activity</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+
+          ${renderSessionCodeGate(2, 'Unlock Challenge 3')}
+        </div>
+      `;
+
+      document.getElementById('checkChallengeBtn_2').addEventListener('click', () => {
+        const allCorrect = c2Elves.every((elf) => {
+          const sol = c2Solutions[elf];
+          const traitVal = document.getElementById(`c2_${elf}_trait`)?.value || '';
+          const placeVal = document.getElementById(`c2_${elf}_place`)?.value || '';
+          const genreVal = document.getElementById(`c2_${elf}_genre`)?.value || '';
+          const routineVal = document.getElementById(`c2_${elf}_routine`)?.value || '';
+          return (
+            traitVal === sol.trait &&
+            placeVal === sol.place &&
+            genreVal === sol.genre &&
+            routineVal === sol.routine
+          );
+        });
+
+        if (!allCorrect) {
+          triggerBlindError('challengeFeedback_2');
+          return;
+        }
+
+        revealSessionCodeForChallenge(2, (code) => {
+          container.innerHTML = '';
+          appendClearedKeyPill(2, '10-Elf Logic Matrix', code);
+          gameState.currentChallenge = 3;
+          updateStepBadges();
+          renderChallenge3();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * CHALLENGE 3: 22 PRACTICE ITEMS (MULTIPLE CHOICE & FILL-IN-THE-BLANK)
+     * =========================================================================
+     */
+    const c3Items = [
+      { id: 1, type: 'mc', prompt: 'Look! Santa ________ the big red sack right now.', options: ['carries', 'is carrying', 'carry'], answer: 'is carrying' },
+      { id: 2, type: 'mc', prompt: 'Barnaby usually ________ up at 6:00 a.m. in winter.', options: ['get', 'gets', 'is getting'], answer: 'gets' },
+      { id: 3, type: 'fill', prompt: 'There ________ three new shelves in the living room. (is / are)', answer: 'are' },
+      { id: 4, type: 'fill', prompt: 'We haven\'t got ________ wrapping paper left in the cupboard. (some / any)', answer: 'any' },
+      { id: 5, type: 'mc', prompt: 'Pippa ________ got long curly hair; she has got straight hair.', options: ['isn\'t', 'hasn\'t', 'doesn\'t'], answer: 'hasn\'t' },
+      { id: 6, type: 'fill', prompt: 'My cousin wants to be ________ actor in an animated film. (a / an)', answer: 'an' },
+      { id: 7, type: 'mc', prompt: 'What ________ the elves doing in the workshop at this moment?', options: ['do', 'are', 'have'], answer: 'are' },
+      { id: 8, type: 'fill', prompt: 'There ________ a cold drink in the fridge for you. (is / are)', answer: 'is' },
+      { id: 9, type: 'mc', prompt: 'Jasper ________ computer games every evening after dinner.', options: ['plays', 'is playing', 'play'], answer: 'plays' },
+      { id: 10, type: 'fill', prompt: 'Let\'s open ________ golden door of Santa\'s workshop! (a / the)', answer: 'the' },
+      { id: 11, type: 'mc', prompt: 'Tinsel ________ to music right now; she is wrapping a gift.', options: ['doesn\'t listen', 'isn\'t listening', 'don\'t listen'], answer: 'isn\'t listening' },
+      { id: 12, type: 'fill', prompt: 'Have you got ________ hot chocolate in the mug? (some / a)', answer: 'some' },
+      { id: 13, type: 'mc', prompt: 'We buy fresh bread and cakes at the ________.', options: ['bakery', 'chemist\'s', 'sports centre'], answer: 'bakery' },
+      { id: 14, type: 'mc', prompt: 'When you need medicine or bandages, you go to the ________.', options: ['library', 'chemist\'s', 'museum'], answer: 'chemist\'s' },
+      { id: 15, type: 'fill', prompt: 'In the living room, we sit on a comfortable ________. (armchair / cooker)', answer: 'armchair' },
+      { id: 16, type: 'mc', prompt: 'A movie with spaceships, aliens, and future technology is ________.', options: ['western', 'science-fiction', 'comedy'], answer: 'science-fiction' },
+      { id: 17, type: 'fill', prompt: 'Barnaby ________ tall; he is short, just like Pippa. (isn\'t / aren\'t)', answer: 'isn\'t' },
+      { id: 18, type: 'mc', prompt: '________ any trains arriving at the station right now?', options: ['Is there', 'Are there', 'Have got'], answer: 'Are there' },
+      { id: 19, type: 'fill', prompt: 'I usually ________ the web to find Christmas songs. (surf / am surfing)', answer: 'surf' },
+      { id: 20, type: 'mc', prompt: 'A film with cowboys, horses, and the Wild West is a ________.', options: ['western', 'fantasy', 'horror'], answer: 'western' },
+      { id: 21, type: 'fill', prompt: 'We send letters and parcels at the ________. (post office / cooker)', answer: 'post office' },
+      { id: 22, type: 'mc', prompt: 'Be quiet! The baby reindeer ________ in the stable now.', options: ['sleeps', 'is sleeping', 'sleep'], answer: 'is sleeping' }
+    ];
+
+    function renderChallenge3() {
+      const container = document.getElementById('activeChallengeContainer');
+
+      const itemsHtml = c3Items.map((item) => {
+        if (item.type === 'mc') {
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+              <p class="font-bold text-slate-900 text-sm">${item.id}. ${item.prompt}</p>
+              <div class="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-slate-800">
+                ${item.options.map((opt) => `
+                  <label class="flex items-center gap-1.5 cursor-pointer">
+                    <input type="radio" name="c3_q${item.id}" value="${opt}" class="accent-red-800" />
+                    <span>${opt}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+            <label for="c3_q${item.id}" class="block font-bold text-slate-900 text-sm">${item.id}. ${item.prompt}</label>
+            <input
+              type="text"
+              id="c3_q${item.id}"
+              placeholder="Type your answer..."
+              class="w-full sm:w-64 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-700"
+            />
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-950 text-xs font-extrabold border border-amber-300">
+                Challenge 3 of 4 · Lock #3
+              </span>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5">
+                ⚡ Workshop Grammar &amp; Vocabulary Check (22 Items)
+              </h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 max-w-md">
+              Complete all 22 multiple-choice and fill-in-the-blank items covering grammar and vocabulary from both modules.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            ${itemsHtml}
+          </div>
+
+          ${renderSessionCodeGate(3, 'Unlock Challenge 4')}
+        </div>
+      `;
+
+      document.getElementById('checkChallengeBtn_3').addEventListener('click', () => {
+        let allCorrect = true;
+
+        for (const item of c3Items) {
+          if (item.type === 'mc') {
+            const val = document.querySelector(`input[name="c3_q${item.id}"]:checked`)?.value || '';
+            if (val !== item.answer) {
+              allCorrect = false;
+              break;
+            }
+          } else {
+            const raw = (document.getElementById(`c3_q${item.id}`)?.value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            if (raw !== item.answer.toLowerCase()) {
+              allCorrect = false;
+              break;
+            }
+          }
+        }
+
+        if (!allCorrect) {
+          triggerBlindError('challengeFeedback_3');
+          return;
+        }
+
+        revealSessionCodeForChallenge(3, (code) => {
+          container.innerHTML = '';
+          appendClearedKeyPill(3, 'Grammar & Vocab', code);
+          gameState.currentChallenge = 4;
+          updateStepBadges();
+          renderChallenge4();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * CHALLENGE 4: 10 CLICK-TO-ORDER SENTENCES
+     * =========================================================================
+     */
+    const c4Sentences = [
+      { id: 1, category: 'Frequency adverb', words: ['Barnaby', 'always', 'gets', 'up', 'early.'] },
+      { id: 2, category: 'Present Continuous', words: ['The', 'elves', 'are', 'wrapping', 'presents', 'now.'] },
+      { id: 3, category: 'Routine question', words: ['Do', 'you', 'walk', 'the', 'dog', 'every', 'morning?'] },
+      { id: 4, category: 'Frequency adverb', words: ['Pippa', 'usually', 'does', 'her', 'homework', 'after', 'school.'] },
+      { id: 5, category: 'Present Continuous', words: ['Jasper', 'is', 'not', 'sleeping', 'in', 'the', 'armchair.'] },
+      { id: 6, category: 'Routine question', words: ['What', 'time', 'do', 'you', 'go', 'to', 'bed?'] },
+      { id: 7, category: 'Frequency adverb', words: ['We', 'sometimes', 'surf', 'the', 'web', 'together.'] },
+      { id: 8, category: 'Present Continuous', words: ['Are', 'Tinsel', 'and', 'Barnaby', 'looking', 'for', 'the', 'key?'] },
+      { id: 9, category: 'Frequency adverb', words: ['They', 'never', 'watch', 'horror', 'films', 'at', 'night.'] },
+      { id: 10, category: 'Routine question', words: ['Does', 'she', 'listen', 'to', 'music', 'on', 'Saturdays?'] }
+    ];
+
+    function buildScrambledTiles(words) {
+      const tiles = words.map((word, idx) => ({ id: `${idx}-${word}`, word }));
+      for (let attempt = 0; attempt < 8; attempt++) {
+        for (let i = tiles.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+        }
+        if (!tiles.every((t, idx) => t.word === words[idx])) break;
+      }
+      return tiles;
+    }
+
+    function renderChallenge4() {
+      const container = document.getElementById('activeChallengeContainer');
+      const bankBySentence = {};
+
+      c4Sentences.forEach((s) => {
+        bankBySentence[s.id] = buildScrambledTiles(s.words);
+        gameState.p4Selections[s.id] = [];
+      });
+
+      const cardsHtml = c4Sentences.map((s) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 bg-sky-100 px-2.5 py-0.5 rounded-full">
+              ${s.id}. ${s.category}
+            </span>
+            <button
+              type="button"
+              data-clear-sentence="${s.id}"
+              class="text-xs font-bold text-slate-600 hover:text-red-800 underline cursor-pointer"
+            >
+              Clear
+            </button>
+          </div>
+
+          <div
+            id="p4_placed_${s.id}"
+            class="min-h-[48px] p-2.5 rounded-xl bg-white border-2 border-dashed border-slate-300 flex flex-wrap gap-1.5 items-center"
+          >
+            <span class="text-xs text-slate-400 italic">Click tiles below to build the sentence...</span>
+          </div>
+
+          <div id="p4_bank_${s.id}" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-950 text-xs font-extrabold border border-sky-300">
+                Challenge 4 of 4 · Final Lock #4
+              </span>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5">
+                🔤 Click-to-Order Sentence Builder (10 Sentences)
+              </h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 max-w-md">
+              Click word tiles to order all 10 sentences. Click a placed tile to send it back or click "Clear".
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${cardsHtml}
+          </div>
+
+          ${renderSessionCodeGate(4, 'Unlock Santa\'s Workshop')}
+        </div>
+      `;
+
+      const paintSentenceUI = (sentenceId) => {
+        const placedBox = document.getElementById(`p4_placed_${sentenceId}`);
+        const bankBox = document.getElementById(`p4_bank_${sentenceId}`);
+        if (!placedBox || !bankBox) return;
+
+        const chosen = gameState.p4Selections[sentenceId] || [];
+        const chosenIds = new Set(chosen.map((t) => t.id));
+        const allTiles = bankBySentence[sentenceId] || [];
+
+        if (chosen.length === 0) {
+          placedBox.innerHTML = '<span class="text-xs text-slate-400 italic">Click tiles below to build the sentence...</span>';
+        } else {
+          placedBox.innerHTML = '';
+          chosen.forEach((tile, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'word-tile px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-red-800 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer';
+            btn.textContent = tile.word;
+            btn.title = 'Click to remove word';
+            btn.addEventListener('click', () => {
+              gameState.p4Selections[sentenceId].splice(idx, 1);
+              paintSentenceUI(sentenceId);
+            });
+            placedBox.appendChild(btn);
+          });
+        }
+
+        bankBox.innerHTML = '';
+        allTiles.forEach((tile) => {
+          const isUsed = chosenIds.has(tile.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = isUsed;
+          btn.className = isUsed
+            ? 'word-tile px-3 py-1.5 rounded-lg bg-slate-200 text-slate-400 font-semibold text-xs sm:text-sm cursor-not-allowed'
+            : 'word-tile px-3 py-1.5 rounded-lg bg-white hover:bg-sky-50 text-slate-900 border border-slate-300 font-bold text-xs sm:text-sm shadow-sm cursor-pointer';
+          btn.textContent = tile.word;
+          btn.addEventListener('click', () => {
+            if (isUsed) return;
+            gameState.p4Selections[sentenceId].push(tile);
+            paintSentenceUI(sentenceId);
+          });
+          bankBox.appendChild(btn);
+        });
+      };
+
+      c4Sentences.forEach((s) => {
+        paintSentenceUI(s.id);
+        const clearBtn = container.querySelector(`button[data-clear-sentence="${s.id}"]`);
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            gameState.p4Selections[s.id] = [];
+            paintSentenceUI(s.id);
+          });
+        }
+      });
+
+      document.getElementById('checkChallengeBtn_4').addEventListener('click', () => {
+        const allCorrect = c4Sentences.every((s) => {
+          const chosen = gameState.p4Selections[s.id] || [];
+          if (chosen.length !== s.words.length) return false;
+          return chosen.every((tile, idx) => tile.word === s.words[idx]);
+        });
+
+        if (!allCorrect) {
+          triggerBlindError('challengeFeedback_4');
+          return;
+        }
+
+        revealSessionCodeForChallenge(4, (code) => {
+          container.innerHTML = '';
+          appendClearedKeyPill(4, 'Sentence Builder', code);
+          completeMission(false);
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * FINAL DIPLOMA & TEACHER EMAIL REPORT
+     * =========================================================================
+     */
+    function completeMission(isTimeout) {
+      gameState.missionFinished = true;
+      if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+
+      gameState.verificationCode = generateFinalVerificationCode();
+      const elapsedStr = getElapsedFormatted();
+
+      document.getElementById('missionWorkspace').classList.add('hidden');
+      document.getElementById('introScreen').classList.add('hidden');
+      document.getElementById('diplomaScreen').classList.remove('hidden');
+
+      document.getElementById('diplomaStudentName').textContent = gameState.studentName;
+      document.getElementById('diplomaStudentClass').textContent = gameState.studentClass;
+      document.getElementById('diplomaTimeElapsed').textContent = elapsedStr;
+      document.getElementById('diplomaVerificationCode').textContent = gameState.verificationCode;
+
+      const titleEl = document.getElementById('diplomaMainTitle');
+      const statusEl = document.getElementById('diplomaStatusLabel');
+      const summaryEl = document.getElementById('diplomaMissionSummary');
+
+      if (isTimeout) {
+        titleEl.textContent = 'Mission Clock Expired';
+        statusEl.textContent = 'Time Ended (45:00)';
+        statusEl.className = 'text-lg sm:text-xl font-extrabold text-amber-800 mt-1';
+        summaryEl.innerHTML = `Mission report for <strong>${gameState.studentName}</strong> (${gameState.studentClass}) in <strong>Christmas Rescue: The Lost Key to Santa's Workshop</strong>. Time limit reached after ${elapsedStr}.`;
+      } else {
+        titleEl.textContent = 'Workshop Key Recovered!';
+        statusEl.textContent = 'Workshop Unlocked';
+        statusEl.className = 'text-lg sm:text-xl font-extrabold text-emerald-800 mt-1';
+        summaryEl.innerHTML = `This certificate confirms that <strong>${gameState.studentName}</strong> from <strong>${gameState.studentClass}</strong> has solved all 4 challenges, recovered the golden key, and saved Christmas in <strong>Christmas Rescue: The Lost Key to Santa's Workshop</strong>!`;
+      }
+
+      const keysListEl = document.getElementById('diplomaSessionKeysList');
+      keysListEl.innerHTML = [1, 2, 3, 4].map((num) => {
+        const statusText = gameState.challengePassed[num] ? gameState.challengeKeys[num] : 'NOT COMPLETED';
+        return `
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5">
+            <span class="block text-[10px] font-sans font-bold uppercase text-slate-500">Challenge ${num}</span>
+            <span class="font-bold text-slate-900">${statusText}</span>
+          </div>
+        `;
+      }).join('');
+
+      const reportBody = [
+        'CHRISTMAS RESCUE: THE LOST KEY TO SANTA\'S WORKSHOP — MISSION REPORT',
+        `Student Name: ${gameState.studentName}`,
+        `Class: ${gameState.studentClass}`,
+        `Time Elapsed: ${elapsedStr}`,
+        `Status: ${isTimeout ? 'Time limit reached' : 'All 4 challenges completed'}`,
+        `Verification Code: ${gameState.verificationCode}`,
+        `Session Codes: #1=${gameState.challengeKeys[1]} (${gameState.challengePassed[1] ? 'OK' : 'NO'}) | #2=${gameState.challengeKeys[2]} (${gameState.challengePassed[2] ? 'OK' : 'NO'}) | #3=${gameState.challengeKeys[3]} (${gameState.challengePassed[3] ? 'OK' : 'NO'}) | #4=${gameState.challengeKeys[4]} (${gameState.challengePassed[4] ? 'OK' : 'NO'})`
+      ].join('\n');
+
+      const textarea = document.getElementById('reportSummaryTextarea');
+      if (textarea) textarea.value = reportBody;
+
+      const subject = encodeURIComponent(`Christmas Rescue Report - ${gameState.studentName} (${gameState.studentClass})`);
+      const bodyEncoded = encodeURIComponent(reportBody);
+      const mailtoLink = document.getElementById('mailtoReportLink');
+      if (mailtoLink) {
+        mailtoLink.href = `mailto:${TEACHER_EMAIL}?subject=${subject}&body=${bodyEncoded}`;
+      }
+
+      const copyBtn = document.getElementById('copyReportBtn');
+      const actionFeedback = document.getElementById('reportActionFeedback');
+      if (copyBtn) {
+        copyBtn.onclick = () => {
+          if (textarea) {
+            textarea.select();
+            document.execCommand('copy');
+          }
+          if (actionFeedback) {
+            actionFeedback.textContent = '✅ Report copied to clipboard.';
+          }
+        };
+      }
+
+      const printBtn = document.getElementById('printDiplomaBtn');
+      if (printBtn) {
+        printBtn.onclick = () => window.print();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('startMissionForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('studentNameInput');
+      const classInput = document.getElementById('studentClassInput');
+      const errBox = document.getElementById('introErrorBox');
+
+      const nameVal = (nameInput ? nameInput.value : '').trim();
+      const classVal = (classInput ? classInput.value : '').trim() || '1º ESO';
+
+      if (!nameVal) {
+        if (errBox) {
+          errBox.textContent = 'Please enter your name and surname before starting the mission.';
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (errBox) errBox.classList.add('hidden');
+
+      gameState.studentName = nameVal;
+      gameState.studentClass = classVal;
+      gameState.secondsRemaining = TOTAL_MISSION_SECONDS;
+      gameState.currentChallenge = 1;
+      gameState.missionFinished = false;
+      gameState.timedOut = false;
+
+      gameState.challengeKeys = {
+        1: generateRandomSessionCode(),
+        2: generateRandomSessionCode(),
+        3: generateRandomSessionCode(),
+        4: generateRandomSessionCode()
+      };
+      gameState.challengePassed = {
+        1: false,
+        2: false,
+        3: false,
+        4: false
+      };
+
+      document.getElementById('displayStudentName').textContent = gameState.studentName;
+      document.getElementById('displayStudentClass').textContent = gameState.studentClass;
+
+      document.getElementById('introScreen').classList.add('hidden');
+      document.getElementById('missionWorkspace').classList.remove('hidden');
+
+      updateStepBadges();
+      startMissionTimer();
+      renderChallenge1();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
